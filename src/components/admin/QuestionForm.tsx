@@ -118,6 +118,7 @@ export function QuestionForm({
           value={form.prompt}
           onChange={(e) => setForm({ ...form, prompt: e.target.value })}
         />
+        <p className="field-note">Never ask about health, religion or other sensitive details: khloe is not made for them.</p>
       </div>
 
       <div className="field">

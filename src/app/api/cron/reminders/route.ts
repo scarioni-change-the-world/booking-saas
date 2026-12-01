@@ -108,7 +108,7 @@ export async function GET(request: Request) {
         // Deliberately not gated on the tenant's billing state. The person
         // receiving this booked an appointment in good faith and is not the
         // one who owes anybody money; letting them turn up to nothing
-        // because their physiotherapist's trial lapsed would punish the
+        // because their coach's trial lapsed would punish the
         // wrong person.
         const status = await sendBookingReminderEmail(tenant, tenantScope(tenant.id), booking);
         if (status === 'sent') sent += 1;

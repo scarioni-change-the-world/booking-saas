@@ -45,7 +45,7 @@ export interface SlotGroup {
  * Group a day's slots, dropping the periods with nothing in them.
  *
  * An empty "Evening" heading is a small lie — it reads as a section that
- * failed to load rather than as a therapist who stops at five.
+ * failed to load rather than as a coach who stops at five.
  */
 export function groupSlots(slots: readonly string[]): SlotGroup[] {
   const order: Period[] = ['morning', 'afternoon', 'evening'];

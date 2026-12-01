@@ -219,7 +219,7 @@ export function sanitizeAssistantReply(
 
 /** The examples on the button's hint and in an empty panel. */
 export const ASSISTANT_EXAMPLES = [
-  'Add a 45-minute massage for €60',
+  'Add a 60-minute coaching session for €90',
   'Close next Friday',
   'Open Saturdays from 10 to 2',
   'Why can’t people book next week?',

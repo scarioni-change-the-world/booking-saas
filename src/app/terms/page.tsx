@@ -70,6 +70,13 @@ export default function TermsPage() {
             assistant. We may improve, change or retire features over time. If we remove something you rely on,
             we will tell you in advance where we reasonably can.
           </p>
+          <p>
+            <strong>khloe is not a health service.</strong> It is booking software for coaches, consultants,
+            freelancers and similar professionals. It is not designed for healthcare, or for health information,
+            which data protection law treats as a special category. Do not use khloe to book medical,
+            psychological, therapy, physiotherapy, nutrition or other health services, and do not use your
+            questions, notes or messages to collect information about anyone’s health.
+          </p>
         </Section>
 
         <Section title="Your account">
@@ -165,7 +172,7 @@ export default function TermsPage() {
           <ul>
             <li>break the law, or offer services that are illegal where you or your clients are;</li>
             <li>send spam or marketing that people have not agreed to;</li>
-            <li>collect data you have no right to, such as health details without a lawful basis;</li>
+            <li>collect data you have no right to, or any information about health (see “What khloe does”);</li>
             <li>attack, overload, probe or copy the service, or get around its limits;</li>
             <li>pretend to be someone else, or mislead the people booking with you.</li>
           </ul>

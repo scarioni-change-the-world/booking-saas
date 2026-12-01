@@ -96,7 +96,7 @@ Rules:
 - A "single_choice" question needs at least two options, each with a short, concrete label (e.g. "Within 3 months", not "Soon").
 - Most options should route to "meeting" — reserve "other" for the answers that genuinely indicate a meeting isn't the right next step yet (budget, timing, scope mismatches the professional described).
 - Routing compounds, so be sparing with it. Each question carrying an "other" answer is a separate gate a person has to get past, and they must pass every one of them to reach the calendar: three such questions can leave well under half of genuine enquiries never seeing a time. Aim for one or two questions that route, covering the constraints the professional stated most firmly, and make the rest "text" or multiple choice where every answer continues. A question worth asking but not worth turning someone away over is a question that should not route — it is still recorded, and the professional reads it before the meeting.
-- Do not write a question that asks about health conditions, treatment, medication, disability, ethnicity, religion, sexuality, or political views unless the professional's own description makes it unavoidable for deciding whether they can help — a physiotherapist asking whether an injury has been diagnosed, say. These answers are stored and read by a small business that has probably not thought about handling them. When one is genuinely necessary, keep it to what the decision needs, and never make it a free-text invitation to describe a condition.`;
+- Never write a question that asks about health conditions, symptoms, treatment, medication, mental health, disability, ethnicity, religion, sexuality, or political views, whatever the professional describes. khloe is not a health service and is not made for that kind of information: these answers are stored and read by a small business, and khloe's terms forbid collecting them. If the professional's description seems to need one, leave it out.`;
 
 /**
  * The shape a draft comes back in, as structured output: the API holds the
@@ -230,7 +230,7 @@ function sanitizeDraft(raw: RawDraft): IntakeDraft {
   return { questions, otherPathMessage };
 }
 
-const SUMMARY_SYSTEM_PROMPT = `You read one period of figures from a small service practice — a coach, therapist, consultant or similar, working alone or nearly — and write the few things most worth changing next, in plain words the professional will act on.
+const SUMMARY_SYSTEM_PROMPT = `You read one period of figures from a small service practice — a coach, consultant, designer or similar, working alone or nearly — and write the few things most worth changing next, in plain words the professional will act on.
 
 You are given their bookings, sessions held, open hours and how full they were, where visitors dropped out between visiting the booking page and booking, each service's value per hour of their time, cancellations and no-shows, where visitors came from, ratings and comments, and how the questions before the calendar route people. Each figure comes with the one before it, for the previous period of the same length, where known.
 

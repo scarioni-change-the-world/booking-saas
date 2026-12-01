@@ -23,7 +23,7 @@ interface Account {
 
 /**
  * The currencies offered in the picker — a short list rather than all of
- * ISO 4217, because this product's customers are coaches, therapists and
+ * ISO 4217, because this product's customers are coaches, consultants and
  * consultants. The column accepts any three letters, so a missing one is a
  * one-line addition, not a migration.
  */
