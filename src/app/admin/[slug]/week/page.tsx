@@ -31,6 +31,7 @@ import {
   shiftWeek,
   visibleRange,
   weekDates,
+  placeBusy,
   type Window,
 } from '@/lib/week';
 
@@ -117,6 +118,12 @@ export default function WeekPage() {
 
   const [week, setWeek] = useState<WeekPayload | null>(null);
   const [bookings, setBookings] = useState<Booking[]>([]);
+  /* Busy times from the business's own Google or Outlook calendar: shown so
+     an afternoon that is full there does not look free here. */
+  const [busy, setBusy] = useState<{ provider: string | null; intervals: Array<{ start: string; end: string }> }>({
+    provider: null,
+    intervals: [],
+  });
   const [owed, setOwed] = useState<Owed[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -133,7 +140,7 @@ export default function WeekPage() {
          parallel beats asking twice in a row. */
       const from = DateTime.fromISO(monday).minus({ days: 1 }).toISO()!;
       const to = DateTime.fromISO(monday).plus({ days: 8 }).toISO()!;
-      const [w, b, c] = await Promise.all([
+      const [w, b, c, cal] = await Promise.all([
         adminFetchJson<WeekPayload>(`/api/admin/${slug}/week?from=${monday}`),
         adminFetchJson<{ bookings: Booking[] }>(
           `/api/admin/${slug}/bookings?view=range&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
@@ -145,12 +152,21 @@ export default function WeekPage() {
             entitlements: Array<{ eventTypeName: string; remaining: number }>;
           }>;
         }>(`/api/admin/${slug}/clients`).catch(() => ({ clients: [] })),
+        adminFetchJson<{ provider: string | null; busy: Array<{ start: string; end: string }> }>(
+          `/api/admin/${slug}/calendar/busy?from=${monday}`,
+        ).catch(() => ({ provider: null, busy: [] })),
       ]);
       const dates = new Set(w.days.map((d) => d.date));
       setWeek(w);
       setBookings(
         b.bookings.filter((bk) => dates.has(placeBooking(bk.startsAt, bk.endsAt, w.timezone).date)),
       );
+      // khloe's own events for bookings are busy there too: the booking is shown instead.
+      const own = new Set(b.bookings.map((bk) => `${Date.parse(bk.startsAt)}|${Date.parse(bk.endsAt)}`));
+      setBusy({
+        provider: cal.provider,
+        intervals: cal.busy.filter((i) => !own.has(`${Date.parse(i.start)}|${Date.parse(i.end)}`)),
+      });
       setOwed(
         c.clients.flatMap((client) =>
           client.entitlements
@@ -183,6 +199,12 @@ export default function WeekPage() {
       bookings.map((b) => ({ booking: b, ...placeBooking(b.startsAt, b.endsAt, tz) })),
     [bookings, tz],
   );
+
+  const busyPieces = useMemo(
+    () => busy.intervals.flatMap((i) => placeBusy(i.start, i.end, tz, dates)),
+    [busy, tz, dates],
+  );
+  const busyLabel = busy.provider === 'microsoft' ? 'Busy in Outlook' : busy.provider === 'google' ? 'Busy in Google Calendar' : 'Busy';
 
   /* What the grid shows: the hours anything happens in this week. */
   const range = useMemo(() => {
@@ -297,6 +319,9 @@ export default function WeekPage() {
               <span><i className="wk-lg-open" />Open</span>
               <span><i className="wk-lg-closed" />Closed</span>
               <span><i className="wk-lg-blocked" />Blocked</span>
+              {busyPieces.length > 0 && (
+                <span><i className="wk-lg-busy" />{busyLabel}</span>
+              )}
               {/* Each service in its own colour, so a week of bookings says
                   what each one is before any of them is opened. Only the
                   services with something booked this week. */}
@@ -322,6 +347,8 @@ export default function WeekPage() {
                   tz={tz}
                   range={range}
                   placements={placements}
+                  busy={busyPieces}
+                  busyLabel={busyLabel}
                   selection={selection}
                   onSelect={setSelection}
                 />
@@ -420,6 +447,8 @@ function WeekGrid({
   tz,
   range,
   placements,
+  busy,
+  busyLabel,
   selection,
   onSelect,
 }: {
@@ -429,6 +458,8 @@ function WeekGrid({
   tz: string;
   range: Window;
   placements: Array<{ booking: Booking; date: string; startMinutes: number; endMinutes: number }>;
+  busy: Array<{ date: string; startMinutes: number; endMinutes: number }>;
+  busyLabel: string;
   selection: Selection;
   onSelect: (s: Selection) => void;
 }) {
@@ -504,6 +535,19 @@ function WeekGrid({
                   title={b.reason ? `Blocked: ${b.reason}` : 'Blocked'}
                 />
               ))}
+
+            {busy
+              .filter((b) => b.date === date && b.endMinutes > range.startMinutes && b.startMinutes < range.endMinutes)
+              .map((b, k) => {
+                const top = y(Math.max(b.startMinutes, range.startMinutes));
+                const h = Math.max(8, y(Math.min(b.endMinutes, range.endMinutes)) - top);
+                const when = `${minutesToTimeLabel(b.startMinutes)}–${minutesToTimeLabel(Math.min(b.endMinutes, 24 * 60 - 1))}`;
+                return (
+                  <span key={`busy-${k}`} className="wk-busy" style={{ top, height: h }} title={`${busyLabel}, ${when}`}>
+                    {h >= 22 && <span className="wk-busy-label">Busy</span>}
+                  </span>
+                );
+              })}
 
             {placements
               .filter((p) => p.date === date)

@@ -97,3 +97,32 @@ export function coveredMinutes(windows: readonly Window[]): number {
   }
   return total;
 }
+
+/**
+ * A busy time from the business's own calendar, cut into one piece per day
+ * in the business's zone (an all-day or overnight event covers several
+ * days), keeping only the pieces on `dates`.
+ */
+export function placeBusy(
+  startIso: string,
+  endIso: string,
+  timezone: string,
+  dates: readonly string[],
+): Array<{ date: string; startMinutes: number; endMinutes: number }> {
+  const start = DateTime.fromISO(startIso, { zone: 'utc' }).setZone(timezone);
+  const end = DateTime.fromISO(endIso, { zone: 'utc' }).setZone(timezone);
+  if (!start.isValid || !end.isValid || end <= start) return [];
+  const wanted = new Set(dates);
+  const pieces: Array<{ date: string; startMinutes: number; endMinutes: number }> = [];
+  for (let day = start.startOf('day'); day < end && pieces.length < 60; day = day.plus({ days: 1 })) {
+    const from = start > day ? start : day;
+    const next = day.plus({ days: 1 });
+    const to = end < next ? end : next;
+    const date = day.toFormat('yyyy-MM-dd');
+    if (!wanted.has(date)) continue;
+    const startMinutes = from.hour * 60 + from.minute;
+    const endMinutes = to.equals(next) ? 24 * 60 : to.hour * 60 + to.minute;
+    if (endMinutes > startMinutes) pieces.push({ date, startMinutes, endMinutes });
+  }
+  return pieces;
+}

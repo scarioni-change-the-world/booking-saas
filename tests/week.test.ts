@@ -5,8 +5,7 @@ import {
   placeBooking,
   shiftWeek,
   visibleRange,
-  weekDates,
-} from '@/lib/week';
+  weekDates, placeBusy } from '@/lib/week';
 
 const range = { startMinutes: 8 * 60, endMinutes: 18 * 60 };
 
@@ -79,5 +78,26 @@ describe('coveredMinutes', () => {
 
   it('ignores empty and backwards windows', () => {
     expect(coveredMinutes([{ startMinutes: 600, endMinutes: 600 }, { startMinutes: 700, endMinutes: 650 }])).toBe(0);
+  });
+});
+
+describe('placeBusy', () => {
+  const dates = ['2026-12-01', '2026-12-02', '2026-12-03'];
+  it('places a busy time on its day, in the business zone', () => {
+    // 12:00–13:00 UTC is 13:00–14:00 in Madrid in December.
+    expect(placeBusy('2026-12-02T12:00:00Z', '2026-12-02T13:00:00Z', 'Europe/Madrid', dates)).toEqual([
+      { date: '2026-12-02', startMinutes: 13 * 60, endMinutes: 14 * 60 },
+    ]);
+  });
+  it('cuts an all-day or overnight event into one piece per day', () => {
+    expect(placeBusy('2026-12-01T21:00:00Z', '2026-12-03T23:00:00Z', 'Europe/Madrid', dates)).toEqual([
+      { date: '2026-12-01', startMinutes: 22 * 60, endMinutes: 24 * 60 },
+      { date: '2026-12-02', startMinutes: 0, endMinutes: 24 * 60 },
+      { date: '2026-12-03', startMinutes: 0, endMinutes: 24 * 60 },
+    ]);
+  });
+  it('keeps only the days asked for, and ignores nonsense', () => {
+    expect(placeBusy('2026-12-10T09:00:00Z', '2026-12-10T10:00:00Z', 'UTC', dates)).toEqual([]);
+    expect(placeBusy('2026-12-02T10:00:00Z', '2026-12-02T09:00:00Z', 'UTC', dates)).toEqual([]);
   });
 });

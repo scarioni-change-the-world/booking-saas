@@ -7562,6 +7562,29 @@ body:has(.bk-embedded) {
   border-radius: 12px;
   background: repeating-linear-gradient(135deg, var(--rule) 0 6px, var(--canvas) 6px 12px);
 }
+/* A busy time from the business's own Google or Outlook calendar: there,
+   but not khloe's, so it sits quietly behind the bookings, no title (khloe
+   never reads one), not a button. */
+.admin-app .wk-busy {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--rule) 45%, transparent);
+  border: 1px dashed var(--border);
+  color: var(--faint);
+  overflow: hidden;
+  pointer-events: auto;
+}
+.admin-app .wk-busy-label {
+  display: block;
+  padding: 3px 10px;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* A booking is a key in its service's pale colour, its name in Ink. */
 .admin-app .wk-booking {
   padding: 4px 10px;
@@ -7604,6 +7627,10 @@ body:has(.bk-embedded) {
 }
 .admin-app .wk-legend i {
   border-radius: 50%;
+}
+.admin-app .wk-legend .wk-lg-busy {
+  background: color-mix(in srgb, var(--rule) 45%, transparent);
+  border: 1px dashed var(--border);
 }
 .admin-app .wk-nav .btn-secondary {
   width: 40px;
