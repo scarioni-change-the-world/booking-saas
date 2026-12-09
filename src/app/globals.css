@@ -7562,6 +7562,115 @@ body:has(.bk-embedded) {
   border-radius: 12px;
   background: repeating-linear-gradient(135deg, var(--rule) 0 6px, var(--canvas) 6px 12px);
 }
+/* Today, the calendar's first line: the day's sessions in order, the next
+   one marked, then only what needs the business. One quiet surface, so it
+   reads as a summary of the grid below, not as a second calendar. */
+.admin-app .wk-today {
+  margin: 0 0 18px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+}
+.admin-app .wk-today-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+}
+.admin-app .wk-today-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+.admin-app .wk-today-date,
+.admin-app .wk-today-count {
+  color: var(--faint);
+  font-size: 0.9rem;
+}
+.admin-app .wk-today-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-app .wk-today-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--canvas);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: left;
+}
+.admin-app .wk-today-item:hover {
+  border-color: var(--border);
+}
+.admin-app .wk-today-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.admin-app .wk-today-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.admin-app .wk-today-who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-app .wk-today-what {
+  color: var(--faint);
+  white-space: nowrap;
+}
+.admin-app .wk-today-item.is-past {
+  opacity: 0.55;
+}
+.admin-app .wk-today-item.is-next {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+.admin-app .wk-today-next {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+}
+.admin-app .wk-today-empty {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.admin-app .wk-today-needs {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+.admin-app .wk-today-needs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.admin-app .wk-today-when {
+  color: var(--faint);
+}
+
 /* A busy time from the business's own Google or Outlook calendar: there,
    but not khloe's, so it sits quietly behind the bookings, no title (khloe
    never reads one), not a button. */

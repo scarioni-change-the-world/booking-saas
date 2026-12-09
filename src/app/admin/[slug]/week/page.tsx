@@ -1,5 +1,6 @@
 'use client';
 
+import { TodayStrip } from '@/components/admin/TodayStrip';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { DateTime } from 'luxon';
@@ -130,6 +131,8 @@ export default function WeekPage() {
   const [selection, setSelection] = useState<Selection>(null);
 
   const [timeOffVersion, setTimeOffVersion] = useState(0);
+  // Bumped after every load, so the Today strip reads again with the week.
+  const [loadedStamp, setLoadedStamp] = useState(0);
 
   const load = useCallback(async () => {
     setError(null);
@@ -183,6 +186,7 @@ export default function WeekPage() {
       setError((cause as Error).message);
     } finally {
       setLoading(false);
+      setLoadedStamp((n) => n + 1);
     }
   }, [slug, monday]);
 
@@ -262,6 +266,18 @@ export default function WeekPage() {
             <div className="notice notice-error" role="alert">
               {error}
             </div>
+          )}
+
+          {week && (
+            <TodayStrip
+              slug={slug}
+              timezone={week.timezone}
+              stamp={loadedStamp}
+              onOpen={(id, startsAt) => {
+                setMonday(mondayOf(DateTime.fromISO(startsAt).setZone(week.timezone).toFormat('yyyy-MM-dd')));
+                setSelection({ kind: 'booking', id });
+              }}
+            />
           )}
 
           <div className="wk-toolbar">
