@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { PasswordField } from '@/components/PasswordField';
 import { SignInLayout } from '@/components/SignInLayout';
 import { supabaseBrowser } from '@/lib/supabase-browser';
+import { trialLine } from '@/lib/plans';
 
 /**
  * Sign in.
@@ -128,7 +129,7 @@ export default function AdminLoginPage() {
         <a href="/admin/forgot-password">Forgot your password?</a>
       </p>
       <p className="signin-aside">
-        New to khloe? <a href="/signup">Create an account</a> — 30 days free.
+        New to khloe? <a href="/signup">Create an account</a> — {trialLine().toLowerCase()}.
       </p>
     </SignInLayout>
   );

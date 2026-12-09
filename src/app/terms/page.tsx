@@ -7,7 +7,7 @@ import { TERMS_VERSION } from '@/lib/terms';
  * it. People who book through a business are not party to it; their side
  * is the privacy policy and whatever the business itself tells them.
  *
- * Written to match what the code does (clients' payments to businesses processed by Stripe on the business's own account, never by khloe; subscription claims handled by khloe support; the 30-day trial, the founding price, €15 a month VAT included
+ * Written to match what the code does (clients' payments to businesses processed by Stripe on the business's own account, never by khloe; subscription claims handled by khloe support; the 30-day trial and the December offer, the founding price, €15 a month VAT included
  * through Stripe, the lock rather than deletion when a plan ends, client
  * payments on the business's own Stripe account with no cut taken). Not
  * legal advice: someone qualified should read it, particularly the
@@ -90,8 +90,9 @@ export default function TermsPage() {
         <Section title="Trial, price and payment">
           <ul>
             <li>
-              Every new account starts with <strong>30 days free</strong>. Nothing is charged during the trial, and
-              no card is needed to start it.
+              Every new account starts with <strong>at least 30 days free</strong>, or longer when an offer shown at
+              sign-up says so (accounts created in December 2026 are free until 31 January 2027). Nothing is
+              charged during the trial, and no card is needed to start it.
             </li>
             <li>
               After that, khloe costs <strong>€15 a month, VAT included</strong>, paid in advance through Stripe. The price you see is the price you pay. Businesses that joined while

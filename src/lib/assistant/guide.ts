@@ -29,7 +29,7 @@ SHARE (place: share, in Your business) — the booking page link (for Instagram,
 
 SETTINGS (in Your business) — one line per setting, the chosen one edited beside the list: business name, web address, time zone (place: account); opening hours as a form, the only place the usual week is set (place: hours); the booking page's look: logo, colour, website (place: look); getting paid by clients through their own Stripe account, with deposits or full payment per service (place: payments); currency; the khloe plan and billing; the team.
 
-Things khloe does not do: no discount codes or coupons (a service's price can be changed, or a separate cheaper service added); no group classes with several people in one slot; no SMS; no client-facing chat. Payments are on the business's own Stripe account; khloe takes no commission. The plan is €15 a month, VAT included, after a 30-day free trial.
+Things khloe does not do: no discount codes or coupons (a service's price can be changed, or a separate cheaper service added); no group classes with several people in one slot; no SMS; no client-facing chat. Payments are on the business's own Stripe account; khloe takes no commission. The plan is €15 a month, VAT included, after a free trial of 30 days (businesses that signed up in December 2026: until 31 January 2027). A business sees its own trial end date in Your business → Settings → Plan.
 
 Privacy: clients' answers and details stay in the business's khloe; you (the assistant) never see them.
 `.trim();

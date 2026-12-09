@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PasswordField } from '@/components/PasswordField';
 import { SignInLayout } from '@/components/SignInLayout';
 import { PASSWORD_MIN, signupProblem, slugFromName } from '@/lib/signup';
-import { FOUNDING_PRICE, STANDARD_PRICE } from '@/lib/plans';
+import { FOUNDING_PRICE, STANDARD_PRICE, trialLine } from '@/lib/plans';
 
 type Address =
   | { state: 'idle' }
@@ -169,7 +169,7 @@ export default function SignupPage() {
       <p className="signin-eyebrow">Create an account</p>
       <h1 className="signin-heading">Start taking bookings.</h1>
       <p className="signin-lede">
-        30 days free. No card needed. Set up your services and share your page today.
+        {trialLine()}. No card needed. Set up your services and share your page today.
       </p>
       {founding && (
         <p className="signin-hint signin-founding">

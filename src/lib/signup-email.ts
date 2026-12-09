@@ -106,7 +106,7 @@ export async function sendNewSignupAlert(
     to,
     {
       subject: 'New business on khloe: {{business}}',
-      body: '{{business}} (/{{slug}}) just signed up, as {{owner}}. It is on a 30-day trial.',
+      body: '{{business}} (/{{slug}}) just signed up, as {{owner}}. It is on a free trial.',
     },
     { business: business.name, slug: business.slug, owner },
   );
