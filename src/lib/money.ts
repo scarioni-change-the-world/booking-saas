@@ -184,3 +184,12 @@ export function priceRefusal(input: string, currency: string): string {
 
   return 'That is not a price. Use digits, like 60 or 60.50 — or leave it blank for no published price.';
 }
+
+/**
+ * A price as a client reads it: "Free" for nothing to pay, rather than
+ * "€0.00", which reads like a mistake. (No price at all is shown as nothing:
+ * an unset price is not free.)
+ */
+export function priceLabel(minor: number, currency: string, locale?: string): string {
+  return minor === 0 ? 'Free' : formatMoney(minor, currency, locale);
+}

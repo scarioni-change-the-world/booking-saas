@@ -11,7 +11,7 @@ import {
   type CalendarEvent,
 } from './calendar-actions';
 import { articleFor } from './journey';
-import { formatMoney } from '@/lib/money';
+import { formatMoney, priceLabel } from '@/lib/money';
 import { LOCATION_LABELS, describeLocation } from '@/lib/service-location';
 import { mapUrl, preferredMapService } from '@/lib/maps';
 import { groupSlots } from './slots';
@@ -205,8 +205,8 @@ export function BookingExperience({ journey }: { journey: BookingJourney }) {
                           facts run it was the fifth. */}
                       {type.priceMinor !== null && (
                         <span className="bk-service-option-price">
-                          {formatMoney(type.priceMinor, currency)}
-                          {type.bookingMode === 'pack' && (
+                          {priceLabel(type.priceMinor, currency)}
+                          {type.bookingMode === 'pack' && type.priceMinor > 0 && (
                             <span className="bk-service-option-per">per session</span>
                           )}
                         </span>
@@ -667,8 +667,8 @@ export function BookingExperience({ journey }: { journey: BookingJourney }) {
               <div className="bk-review-row">
                 <dt>Price</dt>
                 <dd>
-                  {formatMoney(eventType.priceMinor, currency)}
-                  {isPack && (
+                  {priceLabel(eventType.priceMinor, currency)}
+                  {isPack && eventType.priceMinor > 0 && (
                     /* Both numbers, because neither alone is the answer: per
                        session is what was advertised, and the total is what
                        somebody is agreeing to. */

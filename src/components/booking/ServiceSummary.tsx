@@ -1,7 +1,7 @@
 'use client';
 
 import { articleFor } from './journey';
-import { formatMoney } from '@/lib/money';
+import { priceLabel } from '@/lib/money';
 import { describeLocation } from '@/lib/service-location';
 import type { PublicConfig, PublicEventType } from '../types';
 
@@ -59,8 +59,8 @@ export function ServiceSummary({
             <div>
               <dt>Price</dt>
               <dd className="bk-price">
-                {formatMoney(eventType.priceMinor, config.currency)}
-                {eventType.bookingMode === 'pack' ? ' per session' : ''}
+                {priceLabel(eventType.priceMinor, config.currency)}
+                {eventType.bookingMode === 'pack' && eventType.priceMinor > 0 ? ' per session' : ''}
               </dd>
             </div>
           )}

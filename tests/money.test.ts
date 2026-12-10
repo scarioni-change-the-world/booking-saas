@@ -6,6 +6,7 @@ import {
   parseOptionalMoney,
   priceRefusal,
   toMoneyInput,
+  priceLabel,
 } from '@/lib/money';
 
 describe('minorUnitDigits', () => {
@@ -194,5 +195,12 @@ describe('priceRefusal', () => {
       expect(parseMoney(bad, 'EUR')).toBeNull();
       expect(priceRefusal(bad, 'EUR')).toBeTruthy();
     }
+  });
+});
+
+describe('priceLabel', () => {
+  it('says Free for nothing to pay, and the amount otherwise', () => {
+    expect(priceLabel(0, 'EUR', 'en-GB')).toBe('Free');
+    expect(priceLabel(9000, 'EUR', 'en-GB')).toBe('€90.00');
   });
 });

@@ -4,7 +4,7 @@ import { openPendingTab } from '@/lib/new-tab';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { clientThread, type HistoryBooking } from '@/lib/client-thread';
 import { useAutoResize } from './useAutoResize';
-import { DEFAULT_CURRENCY, formatMoney } from '@/lib/money';
+import { DEFAULT_CURRENCY, formatMoney, priceLabel } from '@/lib/money';
 import { recordVisit } from './booking/visit';
 import { DateNavigator } from './booking/DateNavigator';
 import {
@@ -606,8 +606,8 @@ export default function ClientBooking({ slug, token }: Props) {
                   </span>
                   {t.priceMinor !== null && (
                     <span className="bk-service-option-price">
-                      {formatMoney(t.priceMinor, currency)}
-                      <span className="bk-service-option-per">per session</span>
+                      {priceLabel(t.priceMinor, currency)}
+                      {t.priceMinor > 0 && <span className="bk-service-option-per">per session</span>}
                     </span>
                   )}
                   <span className="bk-service-option-go" aria-hidden="true">
