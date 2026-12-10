@@ -131,10 +131,11 @@ export const SERVICE_TYPES: ServiceType[] = [
     locationKind: 'online',
   },
   {
-    id: 'treatment',
-    label: 'Treatment',
+    // Not "Treatment": khloe is not for health services (see the terms).
+    id: 'in_person',
+    label: 'In person',
     hint: '1 hour · in person · 15 min to reset',
-    name: 'Treatment',
+    name: 'In-person session',
     durationMinutes: 60,
     bufferAfterMinutes: 15,
     locationKind: 'in_person',
