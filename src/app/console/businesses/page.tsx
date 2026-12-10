@@ -174,9 +174,13 @@ export default function ConsolePage() {
                 type="text"
                 required
                 placeholder="acme-coaching"
+                aria-describedby="new-slug-note"
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase() })}
               />
+              <p className="field-note" id="new-slug-note">
+                Only what comes after app.khloe.io/: letters, numbers and dashes.
+              </p>
             </div>
             <div className="field">
               <label htmlFor="new-timezone">Time zone</label>

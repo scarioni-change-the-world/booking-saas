@@ -284,7 +284,7 @@ export function requireSlug(body: Record<string, unknown>, key: string): string 
   const value = requireString(body, key, { maxLength: 50 });
   if (!/^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])$/.test(value)) {
     throw new BookingError(
-      `"${key}" must be lowercase letters, numbers and dashes, at least 3 characters, and can't start or end with a dash`,
+      'The web address can only use lowercase letters, numbers and dashes, at least 3 of them, and can’t start or end with a dash. Type only what comes after app.khloe.io/.',
       400,
     );
   }
