@@ -224,7 +224,7 @@ export function setupItems(input: SetupInput): SetupItem[] {
       : {
           id: 'service',
           title: 'Add your first service',
-          detail: 'What people book: a call, a session, a treatment. Start from a type and change what differs.',
+          detail: 'What people book: a call, a session, a consultation. Start from a type and change what differs.',
           state: 'needed',
           action: { label: 'Add a service', href: 'add-service' },
         };
