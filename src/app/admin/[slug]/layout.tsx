@@ -10,6 +10,7 @@ import { PlanCard, type PlanInfo } from '@/components/admin/BillingCards';
 type Check =
   | { state: 'checking' }
   | { state: 'denied' }
+  | { state: 'elsewhere'; email: string | null }
   | { state: 'gated'; tenantName?: string; plan?: PlanInfo }
   | { state: 'misconfigured'; detail: string }
   | { state: 'ok'; tenantName: string };
@@ -65,6 +66,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           if (!cancelled) setCheck({ state: 'gated' });
           return;
         }
+        /* A real business, but not on this login: say so, rather than send
+           them back to sign in as the same person and land somewhere else. */
+        if (response.status === 404) {
+          if (!cancelled) setCheck({ state: 'elsewhere', email: session.session.user.email ?? null });
+          return;
+        }
         const body = (await response.json().catch(() => ({}))) as {
           name: string;
           gated?: boolean;
@@ -112,6 +119,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           so setting them is not enough on its own — redeploy afterwards.{' '}
           <a href="/api/health">/api/health</a> reports what is configured.
         </p>
+      </main>
+    );
+  }
+
+  if (check.state === 'elsewhere') {
+    return (
+      <main className="admin-app gated" style={{ padding: '60px 16px' }}>
+        <div style={{ maxWidth: 520, margin: '0 auto' }}>
+          <h1 style={{ marginTop: 4 }}>This business isn’t on your account</h1>
+          <p className="status" style={{ textAlign: 'left' }}>
+            You’re signed in as <b>{check.email ?? 'another account'}</b>, which can’t open{' '}
+            <b>app.khloe.io/{slug}</b>. If it’s yours, sign in with the email it was created with.
+          </p>
+          <div className="wk-actions" style={{ marginTop: 18 }}>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={async () => {
+                await supabaseBrowser().auth.signOut();
+                router.replace('/');
+              }}
+            >
+              Sign out and switch account
+            </button>
+            <a className="btn-link" href="/">
+              Go to my businesses
+            </a>
+          </div>
+        </div>
       </main>
     );
   }

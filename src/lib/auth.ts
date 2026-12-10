@@ -20,6 +20,10 @@ export interface TenantMembership {
  * guessing a slug.
  */
 
+/** What a signed-in person is told about a business that is not on their account. */
+export const NOT_ON_THIS_ACCOUNT =
+  'This business isn’t on the account you’re signed in with. Sign in with the email it was created with.';
+
 export class AuthError extends Error {
   constructor(
     message: string,
@@ -70,8 +74,6 @@ async function requireTenantMembership(
   if (error || !data.user) throw new AuthError('Sign in required', 401);
 
   const resolved = await resolveTenantBySlug(slug);
-  // Same 404 whether the tenant does not exist or the caller cannot see it, so
-  // this endpoint cannot be used to enumerate tenants.
   if (!resolved) throw new AuthError('Not found', 404);
 
   const membership = await __unsafeServiceClient()
@@ -83,8 +85,12 @@ async function requireTenantMembership(
 
   if (membership.error) throw membership.error;
 
+  /* Signed in, but this business is not on their account: say so, so an
+     owner with two logins knows to switch. It tells nobody that the business
+     exists: every address is public already (app.khloe.io/<address>, and
+     sign-up says when one is taken). */
   const role = (membership.data as { role: MemberRole } | null)?.role;
-  if (!role) throw new AuthError('Not found', 404);
+  if (!role) throw new AuthError(NOT_ON_THIS_ACCOUNT, 404);
 
   // 402 Payment Required — distinct from the 401/404 above so the dashboard
   // can show "your trial ended" instead of bouncing a real member back to
