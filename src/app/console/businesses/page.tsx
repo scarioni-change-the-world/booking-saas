@@ -272,6 +272,36 @@ const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'cancelled', label: 'Cancelled' },
 ];
 
+type Sort = 'needs' | 'newest' | 'oldest' | 'name' | 'trial' | 'renews';
+
+const SORTS: Array<{ id: Sort; label: string }> = [
+  { id: 'needs', label: 'Needs you first' },
+  { id: 'newest', label: 'Newest' },
+  { id: 'oldest', label: 'Oldest' },
+  { id: 'name', label: 'Name A–Z' },
+  { id: 'trial', label: 'Trial ending soonest' },
+  { id: 'renews', label: 'Renewing soonest' },
+];
+
+/** Lowercase, without accents, so "jose" finds "José". */
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** A date to sort by, with businesses that have none at the end. */
+const when = (iso: string | null) => (iso ? new Date(iso).getTime() : Number.POSITIVE_INFINITY);
+
+const SORTERS: Record<Sort, (a: Tenant, b: Tenant) => number> = {
+  needs: (a, b) => urgency(a) - urgency(b) || a.name.localeCompare(b.name),
+  newest: (a, b) => b.createdAt.localeCompare(a.createdAt),
+  oldest: (a, b) => a.createdAt.localeCompare(b.createdAt),
+  name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+  trial: (a, b) =>
+    when(a.billing === 'trial' && !trialOver(a) ? a.trialEndsAt : null) -
+      when(b.billing === 'trial' && !trialOver(b) ? b.trialEndsAt : null) || a.name.localeCompare(b.name),
+  renews: (a, b) =>
+    when(a.billing === 'active' || a.billing === 'past_due' ? a.renewsAt : null) -
+      when(b.billing === 'active' || b.billing === 'past_due' ? b.renewsAt : null) || a.name.localeCompare(b.name),
+};
+
 /** What needs the owner first: a failed payment, then a trial about to end. */
 function urgency(t: Tenant): number {
   if (t.billing === 'past_due') return 0;
@@ -304,17 +334,39 @@ function nextDate(t: Tenant): string {
  */
 function Businesses({ tenants }: { tenants: Tenant[] }) {
   const [filter, setFilter] = useState<Filter>('all');
-  const match = (t: Tenant) =>
-    filter === 'all' ||
-    (filter === 'paying' ? t.billing === 'active' || t.billing === 'past_due' : t.billing === filter);
-  const shown = tenants.filter(match).sort((a, b) => urgency(a) - urgency(b));
-  const count = (f: Filter) =>
-    tenants.filter((t) =>
-      f === 'all' ? true : f === 'paying' ? t.billing === 'active' || t.billing === 'past_due' : t.billing === f,
-    ).length;
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<Sort>('needs');
+  const q = fold(query.trim());
+  // Search first, so the counts on the filters say how many of the matches each holds.
+  const found = q ? tenants.filter((t) => fold(t.name).includes(q) || t.slug.includes(q)) : tenants;
+  const inFilter = (f: Filter, t: Tenant) =>
+    f === 'all' || (f === 'paying' ? t.billing === 'active' || t.billing === 'past_due' : t.billing === f);
+  const shown = found.filter((t) => inFilter(filter, t)).sort(SORTERS[sort]);
+  const count = (f: Filter) => found.filter((t) => inFilter(f, t)).length;
 
   return (
     <>
+      <div className="cb-tools">
+        <input
+          id="cb-search"
+          type="search"
+          className="cb-search"
+          placeholder="Search by name or web address"
+          aria-label="Search businesses by name or web address"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <label className="cb-sort">
+          <span>Sort</span>
+          <select id="cb-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            {SORTS.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <div className="wk-mode cb-filter" role="group" aria-label="Show">
         {FILTERS.map((f) => (
           <button key={f.id} type="button" className="filter-chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
@@ -323,7 +375,7 @@ function Businesses({ tenants }: { tenants: Tenant[] }) {
         ))}
       </div>
       {shown.length === 0 ? (
-        <p className="notice notice-muted">None.</p>
+        <p className="notice notice-muted">{q ? `No business matches “${query.trim()}”.` : 'None.'}</p>
       ) : (
         <ul className="cb-rows">
           {shown.map((t) => {

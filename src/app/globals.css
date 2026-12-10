@@ -12674,7 +12674,30 @@ body:has(.bk-embedded) {
 .co-table td.is-empty {
   color: var(--faint);
 }
-/* Businesses: one line each. */
+/* Businesses: one line each. Search and sort sit above the filters. */
+.cb-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 0 0 12px;
+}
+.cb-search {
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: 460px;
+}
+.cb-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--faint);
+}
+.cb-sort select {
+  width: auto;
+}
 .cb-filter {
   width: fit-content;
   max-width: 100%;
