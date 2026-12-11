@@ -169,6 +169,41 @@ export default function ServicePage() {
     setTab(next);
   };
 
+  // Deleting stays at the foot, apart: the one thing here that cannot be
+  // undone. It asks what the rules ask everywhere (src/lib/service-deletion.ts):
+  // nobody able to book it, nothing still coming up or owed, and the name
+  // typed back.
+  const deleteArea = (
+    <>
+      <div className="service-retire service-delete">
+        <div>
+          <p className="service-retire-label">Delete this service</p>
+          <p className="service-retire-note">
+            {finished
+              ? 'For good: it can never be resumed, and its settings and its own filters go. Pause it first; it can go once nothing is still coming up and nobody still has paid sessions to book. Past appointments stay in your history under its name.'
+              : 'Nobody can book it yet, so it can go straight away, with its settings and its own filters.'}
+          </p>
+        </div>
+        {!deleting && (
+          <button type="button" className="btn-secondary" onClick={() => setDeleting(true)}>
+            Delete…
+          </button>
+        )}
+      </div>
+      {deleting && (
+        <DeleteService
+          slug={slug}
+          id={service.id}
+          name={service.name}
+          onCancel={() => setDeleting(false)}
+          onDeleted={(note) => {
+            window.location.href = `/admin/${slug}/flow?deleted=${encodeURIComponent(note)}`;
+          }}
+        />
+      )}
+    </>
+  );
+
   return (
     <>
       <PageHeader title={service.name} description={<Status slug={slug} service={service} finished={finished} step={stepOf} />} />
@@ -258,38 +293,13 @@ export default function ServicePage() {
           <>
             <WhoCanBook service={service} live={live} onSave={patch} />
 
-            {/* Deleting stays at the foot, apart: the one thing here that cannot
-                be undone. It asks what the rules ask everywhere
-                (src/lib/service-deletion.ts): paused first, nothing still coming
-                up or owed, and the name typed back. */}
-            <div className="service-retire service-delete">
-              <div>
-                <p className="service-retire-label">Delete this service</p>
-                <p className="service-retire-note">
-                  For good: it can never be resumed, and its settings and its own filters go. Pause it first; it can
-                  go once nothing is still coming up and nobody still has paid sessions to book. Past appointments
-                  stay in your history under its name.
-                </p>
-              </div>
-              {!deleting && (
-                <button type="button" className="btn-secondary" onClick={() => setDeleting(true)}>
-                  Delete…
-                </button>
-              )}
-            </div>
-            {deleting && (
-              <DeleteService
-                slug={slug}
-                id={service.id}
-                name={service.name}
-                onCancel={() => setDeleting(false)}
-                onDeleted={(note) => {
-                  window.location.href = `/admin/${slug}/flow?deleted=${encodeURIComponent(note)}`;
-                }}
-              />
-            )}
+            {deleteArea}
           </>
         ))}
+
+      {/* A service still being set up can be deleted from any step: nobody
+          can book it, so there is nothing to pause first. */}
+      {!finished && deleteArea}
     </>
   );
 }

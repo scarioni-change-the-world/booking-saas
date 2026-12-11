@@ -1,6 +1,6 @@
 import type { TenantScope } from './db';
 import type { EventTypeRow } from './db/types';
-import type { DeletionFacts } from './service-deletion';
+import { takingAppointments, type DeletionFacts } from './service-deletion';
 
 /**
  * The database side of pausing, resuming and deleting a service. The rules
@@ -51,7 +51,7 @@ export async function loadDeletionFacts(scope: TenantScope, service: EventTypeRo
 
   return {
     name: service.name,
-    active: service.active,
+    active: takingAppointments(service),
     upcoming: coming.length,
     lastUpcomingAt: coming[0]?.starts_at ?? null,
     owedSessions: balances.reduce((sum, e) => sum + e.left, 0),

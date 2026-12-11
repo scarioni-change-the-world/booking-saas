@@ -9,8 +9,9 @@ import { DateTime } from 'luxon';
  * client with sessions paid for can still book them. It is what somebody
  * retiring a service wants at once.
  *
- * Deleting is for good. Only a paused service that is empty can be deleted:
- * nothing still coming up, and no sessions somebody has paid for and not yet
+ * Deleting is for good. Only a service nobody can book and that is empty
+ * can be deleted: paused, or never finished (offered to nobody yet, so
+ * there is nothing to pause), with nothing still coming up, and no sessions somebody has paid for and not yet
  * booked. The deletion never cancels anyone; the appointments clear when
  * they take place or when they are cancelled, one person at a time. Past
  * appointments are kept under the service's name (migration 0029), so no
@@ -28,6 +29,19 @@ export function withinServiceLimit(activeCount: number): boolean {
 }
 
 export const LIMIT_REACHED = `You’re using all ${SERVICE_LIMIT} services available right now. Pause one to make room for another.`;
+
+/**
+ * Whether a service is taking new appointments: switched on, and offered
+ * to someone. A service still being set up is offered to nobody, so it
+ * can be deleted without pausing it first.
+ */
+export function takingAppointments(service: {
+  active: boolean;
+  available_to_prospects: boolean;
+  available_to_existing_clients: boolean;
+}): boolean {
+  return service.active && (service.available_to_prospects || service.available_to_existing_clients);
+}
 
 export interface DeletionFacts {
   name: string;

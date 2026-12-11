@@ -3,6 +3,7 @@ import {
   deletionBlockers,
   deletionKeeps,
   nameConfirmed,
+  takingAppointments,
   withinServiceLimit,
   type DeletionFacts,
 } from '@/lib/service-deletion';
@@ -62,5 +63,19 @@ describe('withinServiceLimit', () => {
   it('allows up to five active services', () => {
     expect(withinServiceLimit(4)).toBe(true);
     expect(withinServiceLimit(5)).toBe(false);
+  });
+});
+
+describe('takingAppointments', () => {
+  const svc = { active: true, available_to_prospects: false, available_to_existing_clients: false };
+  it('is false for a service still being set up, so it can be deleted at once', () => {
+    expect(takingAppointments(svc)).toBe(false);
+  });
+  it('is true once offered to anyone', () => {
+    expect(takingAppointments({ ...svc, available_to_prospects: true })).toBe(true);
+    expect(takingAppointments({ ...svc, available_to_existing_clients: true })).toBe(true);
+  });
+  it('is false when paused', () => {
+    expect(takingAppointments({ ...svc, active: false, available_to_prospects: true })).toBe(false);
   });
 });
